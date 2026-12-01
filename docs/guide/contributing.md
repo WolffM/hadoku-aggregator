@@ -92,6 +92,10 @@ to force a deliberate bump). The package is built and published as
 deploy step of its own: putting the published package live, as the Worker
 behind `hadoku.me/aggregator`, is the platform's site repo's job.
 
+Before each publish, the `publish-gate` step compares the built tarball with
+the registry's newest and notes whether it would skip it as unchanged. It
+runs in report mode, so every change still publishes.
+
 ## Trivia
 
 The package was `@wolffm/oss-aggregator` for its first four months and has
