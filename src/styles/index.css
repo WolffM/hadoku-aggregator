@@ -1408,33 +1408,6 @@
 }
 
 /* ============================================================================
-   Platform Icon
-   ============================================================================ */
-
-.issue-project__icon {
-  width: 1rem;
-  height: 1rem;
-  flex-shrink: 0;
-}
-
-.platform-icon--github {
-  color: var(--color-text);
-}
-.platform-icon--gitlab,
-.platform-icon--trac {
-  color: var(--color-text);
-}
-.platform-icon--gitea {
-  color: var(--color-text);
-}
-.platform-icon--phabricator {
-  color: var(--color-text-muted);
-}
-.platform-icon--bugzilla {
-  color: var(--color-text);
-}
-
-/* ============================================================================
    Footer
    ============================================================================ */
 

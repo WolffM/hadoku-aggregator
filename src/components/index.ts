@@ -1,17 +1,8 @@
-export { PlatformIcon } from './PlatformIcon'
-export { ContributingLink } from './ContributingLink'
 export { ProjectSelector } from './ProjectSelector'
-export { LoadingState } from './LoadingState'
 export { ErrorState } from './ErrorState'
 export { Footer } from './Footer'
 
 // Recon intelligence components
-export { CvsScoreBadge } from './CvsScoreBadge'
-export { LifecycleBadge } from './LifecycleBadge'
-export { ClaimBadge } from './ClaimBadge'
-export { CompetitionIndicator } from './CompetitionIndicator'
-export { SentimentIndicator } from './SentimentIndicator'
-export { Drawer } from './Drawer'
 export { IssueTable } from './IssueTable'
 export { IssueCardGrid } from './IssueCardGrid'
 export { Toolbar } from './Toolbar'
