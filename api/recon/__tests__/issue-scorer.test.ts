@@ -1,45 +1,20 @@
 import { describe, it, expect } from 'vitest'
 import { scoreIssues } from '../issue-scorer'
 import { scoreRepoHealth } from '../health-scorer'
-import type { RepoHealth, IssueComments } from '../types'
+import type { IssueComments } from '../types'
 import {
   makeExtendedIssue,
   makeClaimRecord,
   makeComment,
   makeCommentThread,
-  makeRepoMeta
+  makeRepoMeta,
+  makeRepoHealth
 } from './helpers'
-
-function makeHealth(overrides: Partial<RepoHealth> = {}): RepoHealth {
-  return {
-    slug: 'fastify-fastify',
-    defaultBranch: 'main',
-    language: 'TypeScript',
-    maintainerHealthScore: 70,
-    mergeAccessibilityScore: 65,
-    availabilityScore: 60,
-    overallViability: 65,
-    killed: false,
-    killReason: null,
-    detectedQuirks: [],
-    prPatterns: {
-      medianFilesChanged: 3,
-      medianAdditions: 45,
-      medianTimeToMergeDays: 4.5,
-      mergeStyle: 'squash',
-      commitConvention: null,
-      externalContributorMergeRate: 0.65,
-      topRejectionReasons: []
-    },
-    analyzedAt: new Date().toISOString(),
-    ...overrides
-  }
-}
 
 describe('scoreIssues', () => {
   describe('low-viability repo scoring', () => {
     it('scores issues normally even with very low repo viability', () => {
-      const health = makeHealth({
+      const health = makeRepoHealth({
         overallViability: 5
       })
       const recent = new Date(Date.now() - 2 * 86_400_000).toISOString()
@@ -104,7 +79,7 @@ describe('scoreIssues', () => {
 
     it('marks data as partial when comments missing for issue', () => {
       const recent = new Date(Date.now() - 2 * 86_400_000).toISOString()
-      const health = makeHealth()
+      const health = makeRepoHealth()
       const issues = [
         makeExtendedIssue({
           createdAt: recent,
@@ -119,7 +94,7 @@ describe('scoreIssues', () => {
 
     it('marks data as full when health and comments present', () => {
       const recent = new Date(Date.now() - 2 * 86_400_000).toISOString()
-      const health = makeHealth()
+      const health = makeRepoHealth()
       const issue = makeExtendedIssue({
         id: 'test-id',
         createdAt: recent,
@@ -138,7 +113,7 @@ describe('scoreIssues', () => {
   describe('CVS scoring', () => {
     it('fresh issue with high engagement scores higher', () => {
       const recent = new Date(Date.now() - 2 * 86_400_000).toISOString()
-      const health = makeHealth({ overallViability: 80 })
+      const health = makeRepoHealth({ overallViability: 80 })
 
       const goodIssue = makeExtendedIssue({
         id: 'good-issue',
@@ -171,7 +146,7 @@ describe('scoreIssues', () => {
 
     it('zombie issue scores very low', () => {
       const oldDate = '2022-01-01T00:00:00Z'
-      const health = makeHealth({ overallViability: 70 })
+      const health = makeRepoHealth({ overallViability: 70 })
 
       const zombieIssue = makeExtendedIssue({
         createdAt: oldDate,
@@ -194,7 +169,7 @@ describe('scoreIssues', () => {
     it('sorts by CVS descending', () => {
       const recent = new Date(Date.now() - 2 * 86_400_000).toISOString()
       const old = '2022-01-01T00:00:00Z'
-      const health = makeHealth()
+      const health = makeRepoHealth()
 
       const issues = [
         makeExtendedIssue({ id: 'bad', createdAt: old, updatedAt: old, lastCommentAt: old }),
@@ -217,7 +192,7 @@ describe('scoreIssues', () => {
   describe('CVS tiers', () => {
     it('maps high score to go tier with reactions and sentiment', () => {
       const recent = new Date(Date.now() - 1 * 86_400_000).toISOString()
-      const health = makeHealth({ overallViability: 95 })
+      const health = makeRepoHealth({ overallViability: 95 })
       const issue = makeExtendedIssue({
         id: 'top-issue',
         createdAt: recent,
@@ -253,7 +228,7 @@ describe('scoreIssues', () => {
   describe('claim detection', () => {
     it('marks issues as claimed when in claims list', () => {
       const recent = new Date(Date.now() - 2 * 86_400_000).toISOString()
-      const health = makeHealth()
+      const health = makeRepoHealth()
       const issue = makeExtendedIssue({
         id: 'claimed-issue',
         createdAt: recent,
@@ -276,7 +251,7 @@ describe('scoreIssues', () => {
     it('marks stale claims (>14 days)', () => {
       const recent = new Date(Date.now() - 2 * 86_400_000).toISOString()
       const staleDate = new Date(Date.now() - 20 * 86_400_000).toISOString()
-      const health = makeHealth()
+      const health = makeRepoHealth()
       const issue = makeExtendedIssue({
         id: 'stale-claim-issue',
         createdAt: recent,
@@ -297,7 +272,7 @@ describe('scoreIssues', () => {
 
     it('marks as claimed when issue has assignees', () => {
       const recent = new Date(Date.now() - 2 * 86_400_000).toISOString()
-      const health = makeHealth()
+      const health = makeRepoHealth()
       const issue = makeExtendedIssue({
         createdAt: recent,
         updatedAt: recent,
@@ -312,7 +287,7 @@ describe('scoreIssues', () => {
 
     it('marks unclaimed when no claims or assignees', () => {
       const recent = new Date(Date.now() - 2 * 86_400_000).toISOString()
-      const health = makeHealth()
+      const health = makeRepoHealth()
       const issue = makeExtendedIssue({
         createdAt: recent,
         updatedAt: recent,
@@ -329,7 +304,7 @@ describe('scoreIssues', () => {
   describe('competition level', () => {
     it('high when linked PRs exist', () => {
       const recent = new Date(Date.now() - 2 * 86_400_000).toISOString()
-      const health = makeHealth()
+      const health = makeRepoHealth()
       const issue = makeExtendedIssue({
         createdAt: recent,
         updatedAt: recent,
@@ -343,7 +318,7 @@ describe('scoreIssues', () => {
 
     it('medium when assignees present', () => {
       const recent = new Date(Date.now() - 2 * 86_400_000).toISOString()
-      const health = makeHealth()
+      const health = makeRepoHealth()
       const issue = makeExtendedIssue({
         createdAt: recent,
         updatedAt: recent,
@@ -358,7 +333,7 @@ describe('scoreIssues', () => {
 
     it('none when wide open', () => {
       const recent = new Date(Date.now() - 2 * 86_400_000).toISOString()
-      const health = makeHealth()
+      const health = makeRepoHealth()
       const issue = makeExtendedIssue({
         createdAt: recent,
         updatedAt: recent,
@@ -376,7 +351,7 @@ describe('scoreIssues', () => {
   describe('complexity mapping', () => {
     it('maps beginner labels to low complexity', () => {
       const recent = new Date(Date.now() - 2 * 86_400_000).toISOString()
-      const health = makeHealth()
+      const health = makeRepoHealth()
       const issue = makeExtendedIssue({
         createdAt: recent,
         updatedAt: recent,
@@ -391,7 +366,7 @@ describe('scoreIssues', () => {
 
     it('maps advanced signals to high complexity', () => {
       const recent = new Date(Date.now() - 2 * 86_400_000).toISOString()
-      const health = makeHealth()
+      const health = makeRepoHealth()
       const issue = makeExtendedIssue({
         createdAt: recent,
         updatedAt: recent,
@@ -408,7 +383,7 @@ describe('scoreIssues', () => {
   describe('reaction scoring', () => {
     it('boosts CVS for issues with reactionGroups', () => {
       const recent = new Date(Date.now() - 2 * 86_400_000).toISOString()
-      const health = makeHealth({ overallViability: 70 })
+      const health = makeRepoHealth({ overallViability: 70 })
 
       const issueWithReactions = makeExtendedIssue({
         id: 'reactions-issue',
@@ -439,7 +414,7 @@ describe('scoreIssues', () => {
 
     it('caps reaction score at ±15', () => {
       const recent = new Date(Date.now() - 2 * 86_400_000).toISOString()
-      const health = makeHealth({ overallViability: 70 })
+      const health = makeRepoHealth({ overallViability: 70 })
 
       // Massive positive reactions — should still cap at +15
       const issue = makeExtendedIssue({
@@ -471,7 +446,7 @@ describe('scoreIssues', () => {
 
     it('penalizes for negative reactions', () => {
       const recent = new Date(Date.now() - 2 * 86_400_000).toISOString()
-      const health = makeHealth({ overallViability: 70 })
+      const health = makeRepoHealth({ overallViability: 70 })
 
       const negativeIssue = makeExtendedIssue({
         id: 'negative-reactions',
@@ -501,7 +476,7 @@ describe('scoreIssues', () => {
 
     it('falls back to thumbsUpCount when reactionGroups absent', () => {
       const recent = new Date(Date.now() - 2 * 86_400_000).toISOString()
-      const health = makeHealth({ overallViability: 70 })
+      const health = makeRepoHealth({ overallViability: 70 })
 
       const issueWithThumbsUp = makeExtendedIssue({
         id: 'thumbs-fallback',
@@ -530,7 +505,7 @@ describe('scoreIssues', () => {
   describe('comment sentiment scoring', () => {
     it('boosts CVS for positive community sentiment', () => {
       const recent = new Date(Date.now() - 2 * 86_400_000).toISOString()
-      const health = makeHealth({ overallViability: 70 })
+      const health = makeRepoHealth({ overallViability: 70 })
 
       const issue = makeExtendedIssue({
         id: 'popular-issue',
@@ -565,7 +540,7 @@ describe('scoreIssues', () => {
 
     it('penalizes CVS for negative sentiment patterns', () => {
       const recent = new Date(Date.now() - 2 * 86_400_000).toISOString()
-      const health = makeHealth({ overallViability: 70 })
+      const health = makeRepoHealth({ overallViability: 70 })
 
       const issue = makeExtendedIssue({
         id: 'negative-issue',
@@ -599,7 +574,7 @@ describe('scoreIssues', () => {
 
     it('caps comment sentiment at ±10', () => {
       const recent = new Date(Date.now() - 2 * 86_400_000).toISOString()
-      const health = makeHealth({ overallViability: 70 })
+      const health = makeRepoHealth({ overallViability: 70 })
 
       // Many positive comments — should cap at +10
       const issue = makeExtendedIssue({
@@ -642,7 +617,7 @@ describe('scoreIssues', () => {
   describe('CVS tier thresholds', () => {
     it('maps score >= 80 to go tier', () => {
       const recent = new Date(Date.now() - 1 * 86_400_000).toISOString()
-      const health = makeHealth({ overallViability: 95 })
+      const health = makeRepoHealth({ overallViability: 95 })
       const issue = makeExtendedIssue({
         id: 'go-issue',
         createdAt: recent,
@@ -678,7 +653,7 @@ describe('scoreIssues', () => {
   describe('output shape', () => {
     it('returns all required ScoredIssue fields', () => {
       const recent = new Date(Date.now() - 2 * 86_400_000).toISOString()
-      const health = makeHealth()
+      const health = makeRepoHealth()
       const issue = makeExtendedIssue({ createdAt: recent, updatedAt: recent })
 
       const scored = scoreIssues([issue], {}, health, [])
@@ -703,7 +678,7 @@ describe('scoreIssues', () => {
     })
 
     it('returns empty array for no issues', () => {
-      const health = makeHealth()
+      const health = makeRepoHealth()
       const scored = scoreIssues([], {}, health, [])
       expect(scored).toEqual([])
     })
@@ -712,7 +687,7 @@ describe('scoreIssues', () => {
   describe('_scoring metadata', () => {
     it('includes _scoring on every scored issue', () => {
       const recent = new Date(Date.now() - 2 * 86_400_000).toISOString()
-      const health = makeHealth()
+      const health = makeRepoHealth()
       const issues = [
         makeExtendedIssue({ id: 'a', createdAt: recent, updatedAt: recent }),
         makeExtendedIssue({ id: 'b', createdAt: recent, updatedAt: recent })
@@ -732,7 +707,7 @@ describe('scoreIssues', () => {
 
     it('signals_available always contains all 7 signals', () => {
       const recent = new Date(Date.now() - 2 * 86_400_000).toISOString()
-      const health = makeHealth()
+      const health = makeRepoHealth()
       const issue = makeExtendedIssue({ createdAt: recent, updatedAt: recent })
 
       const scored = scoreIssues([issue], {}, health, [])
@@ -750,7 +725,7 @@ describe('scoreIssues', () => {
 
     it('scored_at is the same across all issues in a batch', () => {
       const recent = new Date(Date.now() - 2 * 86_400_000).toISOString()
-      const health = makeHealth()
+      const health = makeRepoHealth()
       const issues = [
         makeExtendedIssue({ id: 'a', createdAt: recent, updatedAt: recent }),
         makeExtendedIssue({ id: 'b', createdAt: recent, updatedAt: recent }),
@@ -765,7 +740,7 @@ describe('scoreIssues', () => {
 
     it('signals_used reflects non-zero signals', () => {
       const recent = new Date(Date.now() - 2 * 86_400_000).toISOString()
-      const health = makeHealth()
+      const health = makeRepoHealth()
       const issue = makeExtendedIssue({
         createdAt: recent,
         updatedAt: recent,
@@ -797,7 +772,7 @@ describe('scoreIssues', () => {
 
     it('data_completeness is full when health and comments present', () => {
       const recent = new Date(Date.now() - 2 * 86_400_000).toISOString()
-      const health = makeHealth()
+      const health = makeRepoHealth()
       const issue = makeExtendedIssue({
         id: 'test-id',
         createdAt: recent,
@@ -816,7 +791,7 @@ describe('scoreIssues', () => {
   describe('sentiment signals', () => {
     it('includes sentiment signals in scored output', () => {
       const recent = new Date(Date.now() - 2 * 86_400_000).toISOString()
-      const health = makeHealth()
+      const health = makeRepoHealth()
       const issue = makeExtendedIssue({
         id: 'signals-test',
         createdAt: recent,
@@ -835,7 +810,7 @@ describe('scoreIssues', () => {
 
     it('returns empty signals when no comments', () => {
       const recent = new Date(Date.now() - 2 * 86_400_000).toISOString()
-      const health = makeHealth()
+      const health = makeRepoHealth()
       const issue = makeExtendedIssue({ createdAt: recent, updatedAt: recent })
 
       const scored = scoreIssues([issue], {}, health, [])
@@ -846,7 +821,7 @@ describe('scoreIssues', () => {
   describe('comment digest', () => {
     it('populates commentDigest when comments exist', () => {
       const recent = new Date(Date.now() - 2 * 86_400_000).toISOString()
-      const health = makeHealth()
+      const health = makeRepoHealth()
       const issue = makeExtendedIssue({
         id: 'digest-test',
         createdAt: recent,
@@ -867,7 +842,7 @@ describe('scoreIssues', () => {
 
     it('returns null commentDigest when no comments', () => {
       const recent = new Date(Date.now() - 2 * 86_400_000).toISOString()
-      const health = makeHealth()
+      const health = makeRepoHealth()
       const issue = makeExtendedIssue({ createdAt: recent, updatedAt: recent })
 
       const scored = scoreIssues([issue], {}, health, [])
@@ -878,7 +853,7 @@ describe('scoreIssues', () => {
   describe('linked PR near-disqualifier', () => {
     it('caps CVS at 35 when issue has linked PRs', () => {
       const recent = new Date(Date.now() - 1 * 86_400_000).toISOString()
-      const health = makeHealth({ overallViability: 95 })
+      const health = makeRepoHealth({ overallViability: 95 })
 
       const issue = makeExtendedIssue({
         id: 'linked-pr-issue',
@@ -909,7 +884,7 @@ describe('scoreIssues', () => {
 
     it('does not penalize issues without linked PRs', () => {
       const recent = new Date(Date.now() - 1 * 86_400_000).toISOString()
-      const health = makeHealth({ overallViability: 95 })
+      const health = makeRepoHealth({ overallViability: 95 })
 
       const issue = makeExtendedIssue({
         id: 'no-pr-issue',
