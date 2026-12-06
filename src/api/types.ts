@@ -1,4 +1,4 @@
-export type Platform = 'github' | 'gitlab' | 'gitea' | 'phabricator' | 'bugzilla' | 'trac'
+type Platform = 'github' | 'gitlab' | 'gitea' | 'phabricator' | 'bugzilla' | 'trac'
 type Difficulty = 'beginner' | 'intermediate' | 'advanced' | 'unknown'
 
 interface Issue {
