@@ -1,7 +1,7 @@
 export type Platform = 'github' | 'gitlab' | 'gitea' | 'phabricator' | 'bugzilla' | 'trac'
-export type Difficulty = 'beginner' | 'intermediate' | 'advanced' | 'unknown'
+type Difficulty = 'beginner' | 'intermediate' | 'advanced' | 'unknown'
 
-export interface Issue {
+interface Issue {
   id: string
   platform: Platform
   project: string
@@ -25,13 +25,13 @@ export type LifecycleStage = 'fresh' | 'triaged' | 'accepted' | 'stale' | 'zombi
 export type ClaimStatus = 'unclaimed' | 'claimed' | 'stale-claim'
 export type Complexity = 'low' | 'medium' | 'high'
 export type CompetitionLevel = 'none' | 'low' | 'medium' | 'high'
-export type DataCompleteness = 'full' | 'partial' | 'raw'
+type DataCompleteness = 'full' | 'partial' | 'raw'
 
 // ============================================================================
 // Recon Data Types
 // ============================================================================
 
-export interface CommentDigest {
+interface CommentDigest {
   participantCount: number
   maintainerParticipantCount: number
   lastMaintainerComment: string | null
@@ -41,7 +41,7 @@ export interface CommentDigest {
   hasConsensus: boolean
 }
 
-export interface ScoringMeta {
+interface ScoringMeta {
   scored_at: string
   data_completeness: DataCompleteness
   signals_used: string[]
@@ -76,14 +76,14 @@ export interface ScoredIssue extends Issue {
   _scoring: ScoringMeta
 }
 
-export interface RepoQuirk {
+interface RepoQuirk {
   type: string
   description: string
   impact: 'blocker' | 'important' | 'minor'
   evidence: string
 }
 
-export interface PRPatterns {
+interface PRPatterns {
   medianFilesChanged: number
   medianAdditions: number
   medianTimeToMergeDays: number
@@ -116,7 +116,7 @@ export interface DossierSections {
   environmentSetup: string
 }
 
-export interface DossierCompleteness {
+interface DossierCompleteness {
   overview: boolean
   contributionRules: boolean
   successPatterns: boolean
@@ -134,7 +134,7 @@ export interface Dossier {
   completeness: DossierCompleteness
 }
 
-export interface ClaimRecord {
+interface ClaimRecord {
   issueId: string
   claimedBy: string
   claimedAt: string
@@ -145,7 +145,7 @@ export interface ClaimRecord {
 // Recon API Response Types
 // ============================================================================
 
-export interface ResponseMeta {
+interface ResponseMeta {
   scraped_at: string | null
   computed_at: string | null
   served_at: string

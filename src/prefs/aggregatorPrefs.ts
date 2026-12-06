@@ -28,7 +28,7 @@ const IssueFiltersSchema = z.object({
   includeKilled: z.boolean().optional()
 })
 
-export const AggregatorPrefsSchema = z.object({
+const AggregatorPrefsSchema = z.object({
   viewMode: z.enum(['table', 'cards']).optional(),
   sortField: z.string().optional(),
   sortDirection: z.enum(['asc', 'desc']).optional(),
@@ -38,7 +38,7 @@ export const AggregatorPrefsSchema = z.object({
 
 export type AggregatorPrefs = z.infer<typeof AggregatorPrefsSchema>
 
-export const aggregatorPrefs = createPrefsClient({
+const aggregatorPrefs = createPrefsClient({
   appId: 'aggregator',
   schema: AggregatorPrefsSchema,
   defaults: {}

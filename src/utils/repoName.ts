@@ -5,7 +5,7 @@
  * `project` name the API carries alongside it, and treat this as a last-resort fallback
  * for the rare slug we have no scored issue or project entry for.
  */
-export function repoNameFromSlug(slug: string): string {
+function repoNameFromSlug(slug: string): string {
   return slug.replace('-', '/')
 }
 

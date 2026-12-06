@@ -123,6 +123,3 @@ class OssIssuesClient {
 
 // Singleton instance
 export const ossIssuesClient = new OssIssuesClient()
-
-// Export class for custom instances
-export { OssIssuesClient }
