@@ -317,14 +317,15 @@ api/recon/
    Reads `recon:{slug}:repo-meta` (CONTRIBUTING.md content, PR template), `recon:{slug}:merged-prs`, `recon:{slug}:rejected-prs` (PR comments for bot detection in M3 scraper data).
 
    Detection rules:
-   | Quirk | Detection | Impact |
-   |---|---|---|
-   | Changeset required | `contributingContent` contains "changeset" OR `.changeset/` in merged PR file lists | blocker |
-   | Conventional commits | `contributingContent` contains "conventional commit" OR "commitlint" | important |
-   | CLA/DCO required | PR comments contain "CLA" or "signed-off-by" patterns | blocker |
+
+   | Quirk                  | Detection                                                                                         | Impact    |
+   | ---------------------- | ------------------------------------------------------------------------------------------------- | --------- |
+   | Changeset required     | `contributingContent` contains "changeset" OR `.changeset/` in merged PR file lists               | blocker   |
+   | Conventional commits   | `contributingContent` contains "conventional commit" OR "commitlint"                              | important |
+   | CLA/DCO required       | PR comments contain "CLA" or "signed-off-by" patterns                                             | blocker   |
    | Specific branch target | `contributingContent` mentions "develop" or "dev" branch, or merged PRs target non-default branch | important |
-   | Issue linking required | PR template contains "Fixes #" or "Related issue" | important |
-   | RFC/discussion first | `contributingContent` says "open an issue first" | important |
+   | Issue linking required | PR template contains "Fixes #" or "Related issue"                                                 | important |
+   | RFC/discussion first   | `contributingContent` says "open an issue first"                                                  | important |
 
    ```typescript
    export function detectQuirks(

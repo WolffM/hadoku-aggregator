@@ -450,7 +450,7 @@ export function applyClaimOverlay(
     // No claims — reset any previously-claimed issues to unclaimed
     return scoredIssues.map(issue =>
       issue.claimStatus !== 'unclaimed'
-        ? { ...issue, claimStatus: 'unclaimed' as ClaimStatus, claimAuthor: null }
+        ? { ...issue, claimStatus: 'unclaimed', claimAuthor: null }
         : issue
     )
   }
@@ -466,7 +466,7 @@ export function applyClaimOverlay(
     }
     // No active claim — ensure unclaimed
     if (issue.claimStatus !== 'unclaimed') {
-      return { ...issue, claimStatus: 'unclaimed' as ClaimStatus, claimAuthor: null }
+      return { ...issue, claimStatus: 'unclaimed', claimAuthor: null }
     }
     return issue
   })

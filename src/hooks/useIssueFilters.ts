@@ -10,14 +10,7 @@ import type {
 } from '../api/types'
 
 export type SortField =
-  | 'cvs'
-  | 'title'
-  | 'repo'
-  | 'lifecycle'
-  | 'complexity'
-  | 'sentiment'
-  | 'competition'
-  | 'createdAt'
+  'cvs' | 'title' | 'repo' | 'lifecycle' | 'complexity' | 'sentiment' | 'competition' | 'createdAt'
 
 export interface IssueFilters {
   tiers: CVSTier[]

@@ -33,11 +33,12 @@ vibedispatch reviews PR → user submits PR to origin → tracks outcome
 ```
 
 **Key mapping:**
-| vibecheck role | OSS contrib equivalent |
-|---|---|
+
+| vibecheck role                                 | OSS contrib equivalent                                  |
+| ---------------------------------------------- | ------------------------------------------------------- |
 | WolffM/vibecheck GitHub Action (heavy compute) | hadoku-scrape (data collection) + aggregator (analysis) |
-| .yml workflow definition in repo | Aggregator's recon pipeline config + API endpoints |
-| vibedispatch orchestrating via `gh` CLI | Same — vibedispatch orchestrating via `gh` CLI |
+| .yml workflow definition in repo               | Aggregator's recon pipeline config + API endpoints      |
+| vibedispatch orchestrating via `gh` CLI        | Same — vibedispatch orchestrating via `gh` CLI          |
 
 ## 3. Key Architecture Decisions
 

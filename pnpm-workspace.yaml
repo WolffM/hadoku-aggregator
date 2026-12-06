@@ -11,3 +11,9 @@ allowBuilds:
 minimumReleaseAge: 10080
 minimumReleaseAgeExclude:
   - '@wolffm/*'
+
+# Range-scoped advisory overrides. Each one goes when its parent moves past it.
+overrides:
+  # GHSA-g7r4-m6w7-qqqr (esbuild 0.27.3–0.28.0). tsup 8.5.1 asks for ^0.27.0;
+  # tsup 9 moves to ^0.28.2 itself, so drop this with the tsup 9 bump.
+  'tsup>esbuild@^0.27.0': 0.28.2

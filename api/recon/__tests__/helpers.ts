@@ -98,7 +98,7 @@ export function createMockExecutionCtx(): ExecutionContext {
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export async function readJson<T = any>(res: Response): Promise<T> {
-  return (await res.json()) as T
+  return await res.json()
 }
 
 // ============================================================================
