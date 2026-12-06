@@ -378,7 +378,7 @@ const SIGNOFF_RE =
  * (CONTRIBUTING.rst, DCO.md, DCO.rst, …). Always returns a complete bundle —
  * falls through to a "freeform / Fixes #N" default when no signal fires.
  */
-export function parseContributionConventions(input: {
+function parseContributionConventions(input: {
   contributing: string | null
   prTemplate: string | null
   mergedPrs: PRSample[]

@@ -23,7 +23,7 @@ export const READINESS_FLAGS = {
   TITLE_CHANGED_RECENT: 'title_changed_recent'
 } as const
 
-export type ReadinessFlag = (typeof READINESS_FLAGS)[keyof typeof READINESS_FLAGS]
+type ReadinessFlag = (typeof READINESS_FLAGS)[keyof typeof READINESS_FLAGS]
 
 const PENALTY: Record<ReadinessFlag, number> = {
   epic_shape: 0.3,

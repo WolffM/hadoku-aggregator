@@ -18,7 +18,7 @@ import type {
 // Helpers
 // ============================================================================
 
-export function truncate(text: string, maxLen: number): string {
+function truncate(text: string, maxLen: number): string {
   if (text.length <= maxLen) return text
 
   // For short limits (e.g. table cell titles), just cut at word boundary + ellipsis
