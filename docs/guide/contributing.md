@@ -83,7 +83,8 @@ pnpm test        # vitest over api/, including api/tier-gating.test.ts
 
 ## How it deploys
 
-A push to `main` that changes the package runs `publish.yml`. The version is
+Once CI passes on `main`, `publish.yml` runs on the commit it passed and
+publishes every change to the package since the last version shipped. The version is
 set at publish time, one patch above the registry's newest (never a
 committed number — a committed version _above_ the registry's is the one way
 to force a deliberate bump). The package is built and published as
@@ -93,8 +94,9 @@ deploy step of its own: putting the published package live, as the Worker
 behind `hadoku.me/aggregator`, is the platform's site repo's job.
 
 Before each publish, the `publish-gate` step compares the built tarball with
-the registry's newest and notes whether it would skip it as unchanged. It
-runs in report mode, so every change still publishes.
+the registry's newest and skips it when nothing shipped changed (only the
+version, the commit and chunk hashes moved), so a dependency bump that
+changes nothing publishes nothing. A manual dispatch always publishes.
 
 ## Trivia
 
