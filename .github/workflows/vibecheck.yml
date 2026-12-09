@@ -90,3 +90,4 @@ jobs:
           job-name: 'aggregator:vibecheck'
           service-key: ${{ secrets.KEY_SERVICE_AGGREGATOR }}
           started-at: ${{ env.JOB_STARTED_AT }}
+          timeout-minutes: 45
